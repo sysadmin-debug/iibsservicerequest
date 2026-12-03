@@ -1854,6 +1854,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  document.getElementById('invUpdateAddToBillBtn')?.addEventListener('click', () => {
+    const dateVal = document.getElementById('invUpdateDate')?.value || new Date().toISOString().split('T')[0];
+    const vendorVal = document.getElementById('invUpdateVendor')?.value || '';
+    const billNoVal = document.getElementById('invUpdateBillNo')?.value || '';
+    const billDateVal = document.getElementById('invUpdateBillDate')?.value || '';
+    const billAmountVal = document.getElementById('invUpdateBillAmount')?.value || '';
+
+    updateInventoryModal.classList.remove('visible');
+
+    if (document.getElementById('invNewDate')) document.getElementById('invNewDate').value = dateVal;
+    if (document.getElementById('invNewVendor')) document.getElementById('invNewVendor').value = vendorVal;
+    if (document.getElementById('invNewBillNo')) document.getElementById('invNewBillNo').value = billNoVal;
+    if (document.getElementById('invNewBillDate')) document.getElementById('invNewBillDate').value = billDateVal;
+    if (document.getElementById('invNewBillAmount')) document.getElementById('invNewBillAmount').value = billAmountVal;
+
+    if (invMultiItemsContainer) {
+      invMultiItemsContainer.innerHTML = '';
+      const newRow = createStockItemRow();
+      if (newRow) {
+        newRow.querySelector('.stock-row-particulars')?.focus();
+      }
+    }
+
+    addInventoryModal.classList.add('visible');
+    lucide.createIcons();
+  });
+
   // Manage Serials Modal Logic
   const serialsInventoryModal = document.getElementById('serialsInventoryModal');
   let currentSerialsItemId = null;
@@ -3385,7 +3412,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <button onclick="window.editQuotation('${q._id}')" class="btn-icon" style="color: #4f46e5; border: 1px solid #c7d2fe; border-radius: 6px; padding: 6px 12px; text-decoration: none; font-size: 0.82rem; background: #eef2ff; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Edit Quotation / Add Items">
               <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i> Edit & Add Items
             </button>
-            <a href="/api/quotations/${q._id}/pdf" target="_blank" class="btn-icon" style="color: #2563eb; border: 1px solid #93c5fd; border-radius: 6px; padding: 6px 12px; text-decoration: none; font-size: 0.82rem; background: #eff6ff; display: flex; align-items: center; gap: 6px;" title="Print / PDF">
+            <a href="/api/quotations/${q._id}/pdf?auth_token=${encodeURIComponent(sessionStorage.getItem('iibs_auth_token') || '')}" target="_blank" class="btn-icon" style="color: #2563eb; border: 1px solid #93c5fd; border-radius: 6px; padding: 6px 12px; text-decoration: none; font-size: 0.82rem; background: #eff6ff; display: flex; align-items: center; gap: 6px;" title="Print / PDF">
               <i data-lucide="printer" style="width: 15px; height: 15px;"></i> View / Print PDF
             </a>
             <button onclick="window.deleteQuotation('${q._id}')" class="btn-icon" style="color: #ef4444; border: 1px solid #fca5a5; border-radius: 6px; padding: 6px 10px; font-size: 0.82rem; background: #fff5f5; display: flex; align-items: center; gap: 4px; cursor: pointer;" title="Delete">

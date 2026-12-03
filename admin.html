@@ -1168,11 +1168,16 @@
       </div>
 
       <!-- Actions -->
-      <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center;">
-        <button type="button" class="btn-secondary" id="invUpdateCloseBtn">Cancel</button>
-        <button type="button" class="btn-primary" id="invUpdateSaveBtn" style="display: flex; align-items: center; gap: 6px; padding: 0.6rem 1.2rem;">
-          <i data-lucide="check" style="width: 16px; height: 16px;"></i> Save Changes
+      <div style="display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <button type="button" class="btn-secondary" id="invUpdateAddToBillBtn" style="display: flex; align-items: center; gap: 6px; border-color: var(--primary-color); color: var(--primary-color);">
+          <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> Add Another Item to Same Bill
         </button>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button type="button" class="btn-secondary" id="invUpdateCloseBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="invUpdateSaveBtn" style="display: flex; align-items: center; gap: 6px; padding: 0.6rem 1.2rem;">
+            <i data-lucide="check" style="width: 16px; height: 16px;"></i> Save Changes
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1560,7 +1565,7 @@
     </div>
   </div>
 
-  <script src="admin.js?v=4"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>
 
