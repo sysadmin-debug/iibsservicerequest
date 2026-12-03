@@ -3412,9 +3412,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             <button onclick="window.editQuotation('${q._id}')" class="btn-icon" style="color: #4f46e5; border: 1px solid #c7d2fe; border-radius: 6px; padding: 6px 12px; text-decoration: none; font-size: 0.82rem; background: #eef2ff; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Edit Quotation / Add Items">
               <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i> Edit & Add Items
             </button>
-            <a href="/api/quotations/${q._id}/pdf?auth_token=${encodeURIComponent(sessionStorage.getItem('iibs_auth_token') || '')}" target="_blank" class="btn-icon" style="color: #2563eb; border: 1px solid #93c5fd; border-radius: 6px; padding: 6px 12px; text-decoration: none; font-size: 0.82rem; background: #eff6ff; display: flex; align-items: center; gap: 6px;" title="Print / PDF">
+            <button type="button" onclick="window.openQuotationPdf('${q._id}')" class="btn-icon" style="color: #2563eb; border: 1px solid #93c5fd; border-radius: 6px; padding: 6px 12px; text-decoration: none; font-size: 0.82rem; background: #eff6ff; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Print / PDF">
               <i data-lucide="printer" style="width: 15px; height: 15px;"></i> View / Print PDF
-            </a>
+            </button>
             <button onclick="window.deleteQuotation('${q._id}')" class="btn-icon" style="color: #ef4444; border: 1px solid #fca5a5; border-radius: 6px; padding: 6px 10px; font-size: 0.82rem; background: #fff5f5; display: flex; align-items: center; gap: 4px; cursor: pointer;" title="Delete">
               <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
             </button>
@@ -3425,6 +3425,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (window.lucide) lucide.createIcons({ root: container });
   }
+
+  window.openQuotationPdf = async function(id) {
+    try {
+      const res = await fetch(`/api/quotations/${id}/pdf`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `Failed to load PDF (${res.status})`);
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (e) {
+      alert('Error opening PDF: ' + e.message);
+    }
+  };
 
   window.editQuotation = function(id) {
     const doc = quotationRecords.find(d => d._id === id);
