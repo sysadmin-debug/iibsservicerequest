@@ -406,60 +406,139 @@ function generateQuotationPDF(quotation, res) {
   const contentWidth = right - left; // 505.28 pt
 
   // ================= 1. VENDOR LETTERHEAD =================
-  let y = 45;
+  let y = 40;
 
-  if (style.headerLayout === 'scs_boxed') {
-    // SCS Sai Computer Services layout with outer top box
-    doc.rect(left, y, contentWidth, 54).lineWidth(1.2).strokeColor('#000000').stroke();
-    doc.fillColor(style.titleColor).font('Helvetica-Bold').fontSize(22)
-       .text(quotation.vendorName.toUpperCase(), left, y + 8, { align: 'center', width: contentWidth });
-    
-    // Sub-title
-    y += 58;
+  if (style.type === 'scs') {
+    // SCS Sai Computer Services: Boxed top header
+    doc.rect(left, y, contentWidth, 52).lineWidth(1.2).strokeColor('#000000').stroke();
+    doc.fillColor(style.titleColor).font('Helvetica-Bold').fontSize(21)
+       .text((quotation.vendorName || '').toUpperCase(), left, y + 10, { align: 'center', width: contentWidth });
+    y += 56;
     const subTitle = quotation.vendorAddress ? quotation.vendorAddress.split('\n')[0] : 'Sales, Service, Networking & Maintenance of Computer Peripherals';
-    doc.fillColor('#000000').font('Helvetica-Bold').fontSize(10)
+    doc.fillColor('#000000').font('Helvetica-Bold').fontSize(9.5)
        .text(subTitle, left, y, { align: 'center', width: contentWidth });
     y += 18;
-  } else {
-    // Standard Letterhead: Centered / Distinct Company Title + Address + Full Divider Line
-    doc.fillColor(style.titleColor).font('Helvetica-Bold').fontSize(22)
-       .text(quotation.vendorName.toUpperCase(), left, y, { align: 'center', width: contentWidth });
-    
+  } else if (style.type === 'mangala') {
+    // Mangala IT Solutions: Deep Navy Banner Header
+    doc.rect(left, y, contentWidth, 44).fill('#002060');
+    doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(18)
+       .text((quotation.vendorName || '').toUpperCase(), left + 12, y + 12, { width: contentWidth - 130 });
+    doc.fillColor('#cbd5e1').font('Helvetica-Bold').fontSize(12)
+       .text('QUOTATION', left + contentWidth - 115, y + 15, { width: 105, align: 'right' });
+    y += 50;
+    if (quotation.vendorAddress) {
+      doc.fillColor('#334155').font('Helvetica').fontSize(8.5)
+         .text(quotation.vendorAddress, left, y, { width: contentWidth, lineGap: 2 });
+      y = doc.y + 8;
+    }
+    doc.moveTo(left, y).lineTo(right, y).lineWidth(1.5).strokeColor('#002060').stroke();
+    y += 12;
+  } else if (style.type === 'gds') {
+    // GDS Techno Service: Classic Monochrome with Double Line
+    doc.fillColor('#000000').font('Helvetica-Bold').fontSize(20)
+       .text((quotation.vendorName || '').toUpperCase(), left, y, { align: 'center', width: contentWidth });
     y = doc.y + 3;
     if (quotation.vendorAddress) {
-      doc.fillColor('#000000').font('Helvetica').fontSize(9)
+      doc.fillColor('#111827').font('Helvetica').fontSize(8.5)
+         .text(quotation.vendorAddress, left + 20, y, { align: 'center', width: contentWidth - 40, lineGap: 2 });
+      y = doc.y + 6;
+    }
+    doc.moveTo(left, y).lineTo(right, y).lineWidth(1.5).strokeColor('#000000').stroke();
+    doc.moveTo(left, y + 3).lineTo(right, y + 3).lineWidth(0.5).strokeColor('#000000').stroke();
+    y += 14;
+  } else if (style.type === 'aditya') {
+    // ADITYA COMPUTER: Iconic Red Header + Centered QUOTATION Tag
+    doc.fillColor('#d60000').font('Helvetica-Bold').fontSize(22)
+       .text((quotation.vendorName || '').toUpperCase(), left, y, { align: 'center', width: contentWidth });
+    y = doc.y + 3;
+    if (quotation.vendorAddress) {
+      doc.fillColor('#1f2937').font('Helvetica').fontSize(9)
          .text(quotation.vendorAddress, left + 10, y, { align: 'center', width: contentWidth - 20, lineGap: 2 });
+      y = doc.y + 8;
+    }
+    doc.moveTo(left, y).lineTo(right, y).lineWidth(2).strokeColor('#d60000').stroke();
+    y += 8;
+    doc.fillColor('#d60000').font('Helvetica-Bold').fontSize(11)
+       .text('QUOTATION', left, y, { align: 'center', width: contentWidth });
+    y += 16;
+  } else if (style.type === 'best') {
+    // BEST: Left-aligned Vendor, Right-aligned QUOTATION + Date
+    doc.fillColor('#b91c1c').font('Helvetica-Bold').fontSize(18)
+       .text((quotation.vendorName || '').toUpperCase(), left, y, { width: contentWidth - 150 });
+    const titleEndY = doc.y;
+    doc.fillColor('#334155').font('Helvetica-Bold').fontSize(14)
+       .text('QUOTATION', right - 140, y, { width: 140, align: 'right' });
+    y = titleEndY + 3;
+    if (quotation.vendorAddress) {
+      doc.fillColor('#475569').font('Helvetica').fontSize(8.5)
+         .text(quotation.vendorAddress, left, y, { width: contentWidth - 150, lineGap: 2 });
       y = doc.y + 8;
     } else {
       y += 8;
     }
-
-    // Horizontal Rule separating Header
-    doc.moveTo(left, y).lineTo(right, y).lineWidth(1.2).strokeColor('#000000').stroke();
+    doc.moveTo(left, y).lineTo(right, y).lineWidth(1.5).strokeColor('#334155').stroke();
+    y += 12;
+  } else {
+    // Standard / Other Vendors: Clean Teal Corporate Accent Bar
+    doc.rect(left, y, contentWidth, 4).fill('#0f766e');
+    y += 10;
+    doc.fillColor('#0f766e').font('Helvetica-Bold').fontSize(18)
+       .text((quotation.vendorName || '').toUpperCase(), left, y, { width: contentWidth - 140 });
+    const titleEndY = doc.y;
+    doc.fillColor('#0f766e').font('Helvetica-Bold').fontSize(12)
+       .text('QUOTATION', right - 130, y + 2, { width: 130, align: 'right' });
+    y = titleEndY + 3;
+    if (quotation.vendorAddress) {
+      doc.fillColor('#334155').font('Helvetica').fontSize(8.5)
+         .text(quotation.vendorAddress, left, y, { width: contentWidth - 140, lineGap: 2 });
+      y = doc.y + 8;
+    } else {
+      y += 8;
+    }
+    doc.moveTo(left, y).lineTo(right, y).lineWidth(1).strokeColor('#cbd5e1').stroke();
     y += 12;
   }
 
   // ================= 2. METADATA: DATE & CLIENT INFO =================
   const dateStr = 'Date: ' + (quotation.quoteDate || new Date().toLocaleDateString('en-GB'));
-  doc.fillColor('#000000').font('Helvetica').fontSize(9.5)
-     .text(dateStr, left, y, { align: 'right', width: contentWidth });
 
-  y += 6;
-  doc.font('Helvetica').fontSize(9.5).fillColor('#000000');
-  doc.text('To,', left, y);
-  y += 13;
-  doc.font('Helvetica-Bold').text(quotation.clientName || 'International Institute of Business Studies', left, y);
-  y += 13;
-  if (quotation.clientAddress) {
-    doc.font('Helvetica').text(quotation.clientAddress, left, y);
+  if (style.type === 'gds') {
+    // GDS: Boxed 2-column metadata
+    const metaBoxH = quotation.clientAddress ? 54 : 42;
+    doc.rect(left, y, contentWidth, metaBoxH).lineWidth(0.8).strokeColor('#000000').stroke();
+    doc.moveTo(left + 330, y).lineTo(left + 330, y + metaBoxH).lineWidth(0.8).strokeColor('#000000').stroke();
+
+    doc.fillColor('#000000').font('Helvetica-Bold').fontSize(9).text('To:', left + 8, y + 6);
+    doc.font('Helvetica-Bold').fontSize(9.5).text(quotation.clientName || 'International Institute of Business Studies', left + 8, y + 18, { width: 315 });
+    if (quotation.clientAddress) {
+      doc.font('Helvetica').fontSize(8.5).text(quotation.clientAddress, left + 8, y + 32, { width: 315 });
+    }
+
+    doc.font('Helvetica-Bold').fontSize(9).text('QUOTATION', left + 340, y + 8);
+    doc.font('Helvetica').fontSize(9).text(dateStr, left + 340, y + 24);
+    y += metaBoxH + 10;
+  } else {
+    doc.fillColor('#000000').font('Helvetica-Bold').fontSize(9.5)
+       .text(dateStr, left, y, { align: 'right', width: contentWidth });
+
+    y += 4;
+    doc.font('Helvetica').fontSize(9.5).fillColor('#000000');
+    doc.text('To,', left, y);
     y += 13;
+    doc.font('Helvetica-Bold').text(quotation.clientName || 'International Institute of Business Studies', left, y);
+    y += 13;
+    if (quotation.clientAddress) {
+      doc.font('Helvetica').text(quotation.clientAddress, left, y);
+      y += 13;
+    }
+    y += 4;
   }
 
-  y += 6;
-  doc.font('Helvetica').text('Dear Sir,', left, y);
+  doc.font('Helvetica').fontSize(9.5).fillColor('#000000');
+  doc.text('Dear Sir,', left, y);
   y += 13;
-  doc.text(' Please find the enclosed offer for your kind perusal and consideration.', left, y);
-  y += 18;
+  doc.text('Please find the enclosed offer for your kind perusal and consideration.', left, y);
+  y += 16;
 
   // ================= 3. PROFESSIONAL DATA GRID TABLE =================
   const isAditya = style.hasDescCol || Boolean(quotation.items && quotation.items.some(it => it.description && it.description !== it.product));
@@ -505,18 +584,33 @@ function generateQuotationPDF(quotation, res) {
   const tableTop = y;
   const headerHeight = 22;
 
-  // Header Row
-  doc.rect(left, tableTop, contentWidth, headerHeight).lineWidth(1.2).strokeColor('#000000').stroke();
-  doc.fillColor('#000000').font('Helvetica-Bold').fontSize(9);
+  // Header Row styling per company format
+  const tableHeaderStyles = {
+    mangala: { fill: '#002060', text: '#ffffff', border: '#002060' },
+    gds: { fill: '#e5e7eb', text: '#000000', border: '#000000' },
+    aditya: { fill: '#fef2f2', text: '#d60000', border: '#d60000' },
+    best: { fill: '#334155', text: '#ffffff', border: '#334155' },
+    scs: { fill: null, text: '#000000', border: '#000000' },
+    standard: { fill: '#0f766e', text: '#ffffff', border: '#0f766e' }
+  };
+  const hdrStyle = tableHeaderStyles[style.type] || tableHeaderStyles.standard;
+
+  if (hdrStyle.fill) {
+    doc.rect(left, tableTop, contentWidth, headerHeight).fillAndStroke(hdrStyle.fill, hdrStyle.border);
+  } else {
+    doc.rect(left, tableTop, contentWidth, headerHeight).lineWidth(1.2).strokeColor(hdrStyle.border).stroke();
+  }
+  doc.fillColor(hdrStyle.text).font('Helvetica-Bold').fontSize(9);
 
   // Vertical separators in header
   for (let i = 1; i < columns.length; i++) {
-    doc.moveTo(columns[i].x, tableTop).lineTo(columns[i].x, tableTop + headerHeight).lineWidth(1).strokeColor('#000000').stroke();
+    doc.moveTo(columns[i].x, tableTop).lineTo(columns[i].x, tableTop + headerHeight).lineWidth(0.8).strokeColor(hdrStyle.fill && hdrStyle.text === '#ffffff' ? '#ffffff' : hdrStyle.border).stroke();
   }
 
   columns.forEach(col => {
     doc.text(col.title, col.x + 2, tableTop + 6, { width: col.w - 4, align: col.align });
   });
+  doc.fillColor('#000000');
 
   let rowY = tableTop + headerHeight;
   const items = quotation.items || [];
