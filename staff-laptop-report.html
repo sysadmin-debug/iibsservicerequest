@@ -267,6 +267,18 @@
           <option value="Pending">Pending Only</option>
         </select>
       </div>
+      <div class="filter-group">
+        <label style="font-weight: 600;"><i data-lucide="building-2"></i> Department:</label>
+        <select id="departmentFilter" onchange="renderReport()">
+          <option value="All">All Departments</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label style="font-weight: 600;"><i data-lucide="map-pin"></i> Place of Working:</label>
+        <select id="placeFilter" onchange="renderReport()">
+          <option value="All">All Places</option>
+        </select>
+      </div>
       <div class="filter-group" style="margin-left: 1rem; display: none;">
         <label style="font-weight: 600;"><i data-lucide="layers"></i> Filter Batch:</label>
         <select id="batchFilter" onchange="renderReport()">
@@ -314,6 +326,18 @@
         <input type="text" id="addMobile" style="width:100%; padding:0.75rem; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box; outline:none;" placeholder="Enter mobile number">
       </div>
       <div style="margin-bottom:1rem;">
+        <label style="display:block; margin-bottom:0.5rem; font-size:0.9rem; color:#475569;">Department</label>
+        <select id="addDepartment" style="width:100%; padding:0.75rem; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box; outline:none; background:white;">
+          <option value="">Select Department</option>
+        </select>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label style="display:block; margin-bottom:0.5rem; font-size:0.9rem; color:#475569;">Place of Working</label>
+        <select id="addPlaceOfWorking" style="width:100%; padding:0.75rem; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box; outline:none; background:white;">
+          <option value="">Select Place of Working</option>
+        </select>
+      </div>
+      <div style="margin-bottom:1rem;">
         <label style="display:block; margin-bottom:0.5rem; font-size:0.9rem; color:#475569;">Laptop Model No.</label>
         <input type="text" id="addModel" style="width:100%; padding:0.75rem; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box; outline:none;" placeholder="Enter model">
       </div>
@@ -341,20 +365,41 @@
       try {
         const response = await fetch('/api/laptop/list');
         allData = await response.json();
+        populateFilters();
         renderReport();
       } catch (err) {
         document.getElementById('reportContent').innerHTML = `<p style="color: red; text-align: center;">Error loading data: ${err.message}</p>`;
       }
     }
 
+    function populateFilters() {
+      const staffData = allData.filter(item => item.course === 'Faculty');
+      const deptSelect = document.getElementById('departmentFilter');
+      const placeSelect = document.getElementById('placeFilter');
+      const currentDept = deptSelect.value;
+      const currentPlace = placeSelect.value;
+
+      const depts = [...new Set(staffData.map(s => (s.department || '').trim()).filter(Boolean))].sort();
+      const places = [...new Set(staffData.map(s => (s.placeOfWorking || '').trim()).filter(Boolean))].sort();
+
+      deptSelect.innerHTML = '<option value="All">All Departments</option>' +
+        depts.map(d => `<option value="${d}" ${d === currentDept ? 'selected' : ''}>${d}</option>`).join('');
+      placeSelect.innerHTML = '<option value="All">All Places</option>' +
+        places.map(p => `<option value="${p}" ${p === currentPlace ? 'selected' : ''}>${p}</option>`).join('');
+    }
+
     function renderReport() {
       const statusFilter = document.getElementById('statusFilter').value;
+      const departmentFilter = document.getElementById('departmentFilter').value;
+      const placeFilter = document.getElementById('placeFilter').value;
       const batchFilter = document.getElementById('batchFilter').value;
       const content = document.getElementById('reportContent');
       const subtitle = document.getElementById('reportSubtitle');
 
       let subtitleText = 'Staff';
       if (statusFilter !== 'All') subtitleText += ` — ${statusFilter} Laptops Only`;
+      if (departmentFilter !== 'All') subtitleText += ` — ${departmentFilter}`;
+      if (placeFilter !== 'All') subtitleText += ` — ${placeFilter}`;
       
       subtitle.textContent = subtitleText;
 
@@ -370,6 +415,12 @@
 
       if (statusFilter !== 'All') {
         filtered = filtered.filter(item => item.status === statusFilter);
+      }
+      if (departmentFilter !== 'All') {
+        filtered = filtered.filter(item => (item.department || '').trim() === departmentFilter);
+      }
+      if (placeFilter !== 'All') {
+        filtered = filtered.filter(item => (item.placeOfWorking || '').trim() === placeFilter);
       }
       filtered = filtered.filter(item => item.course === 'Faculty');
 
@@ -413,7 +464,7 @@
                 <tr>
                   <th style="min-width: 50px;">Sl.No</th>
                   <th style="min-width: 150px;">${courseKey === 'Faculty' ? 'Staff Name' : 'Student Name'}</th>
-                  ${courseKey === 'Faculty' ? `<th style="min-width: 130px;">Mobile No.</th>` : ''}
+                  ${courseKey === 'Faculty' ? `<th style="min-width: 130px;">Mobile No.</th><th style="min-width: 140px;">Department</th><th style="min-width: 150px;">Place of Working</th>` : ''}
                   <th style="min-width: 120px;">Status</th>
                   ${courseKey === 'Faculty' ? `<th style="min-width: 300px;">Laptop Model No.</th>` : ''}
                   <th style="min-width: 150px;">Serial No.</th>
@@ -444,8 +495,17 @@
           `;
 
           let mobileField = '';
+          let departmentField = '';
+          let placeField = '';
           if (courseKey === 'Faculty') {
+             const staffDepts = [...new Set(allData.filter(s => s.course === 'Faculty').map(s => (s.department || '').trim()).filter(Boolean))].sort();
+             const staffPlaces = [...new Set(allData.filter(s => s.course === 'Faculty').map(s => (s.placeOfWorking || '').trim()).filter(Boolean))].sort();
+             const currentDept = (student.department || '').trim();
+             const currentPlace = (student.placeOfWorking || '').trim();
+
              mobileField = isReadOnly ? `<td><span>${student.mobile || '-'}</span></td>` : `<td><input type="text" class="editable-input" value="${student.mobile || ''}" placeholder="-" onchange="updateStudentField('${student._id}', 'mobile', this.value)" /></td>`;
+             departmentField = isReadOnly ? `<td><span>${currentDept || '-'}</span></td>` : `<td><select class="status-select" onchange="updateStudentField('${student._id}', 'department', this.value)"><option value="">-</option>${staffDepts.map(d => `<option value="${d}" ${d === currentDept ? 'selected' : ''}>${d}</option>`).join('')}</select></td>`;
+             placeField = isReadOnly ? `<td><span>${currentPlace || '-'}</span></td>` : `<td><select class="status-select" onchange="updateStudentField('${student._id}', 'placeOfWorking', this.value)"><option value="">-</option>${staffPlaces.map(p => `<option value="${p}" ${p === currentPlace ? 'selected' : ''}>${p}</option>`).join('')}</select></td>`;
           }
 
           let serialField = isReadOnly ? `<span>${student.serialNo || '-'}</span>` : `<input type="text" class="editable-input" value="${student.serialNo || ''}" placeholder="-" onchange="updateStudentField('${student._id}', 'serialNo', this.value)" />`;
@@ -484,6 +544,8 @@
                   <td>${index + 1}</td>
                   <td>${nameField}</td>
                   ${mobileField}
+                  ${departmentField}
+                  ${placeField}
                   <td>${statusField}</td>
                   ${laptopModelField}
                   <td>${serialField}</td>
@@ -552,6 +614,11 @@
       document.getElementById('addModal').style.display = 'flex';
       document.getElementById('addName').value = '';
       document.getElementById('addMobile').value = '';
+      const staffData = allData.filter(s => s.course === 'Faculty');
+      const depts = [...new Set(staffData.map(s => (s.department || '').trim()).filter(Boolean))].sort();
+      const places = [...new Set(staffData.map(s => (s.placeOfWorking || '').trim()).filter(Boolean))].sort();
+      document.getElementById('addDepartment').innerHTML = '<option value="">Select Department</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+      document.getElementById('addPlaceOfWorking').innerHTML = '<option value="">Select Place of Working</option>' + places.map(p => `<option value="${p}">${p}</option>`).join('');
       document.getElementById('addModel').value = '';
       document.getElementById('addSerial').value = '';
     }
@@ -563,6 +630,8 @@
     async function submitNewStaff() {
       const name = document.getElementById('addName').value.trim();
       const mobile = document.getElementById('addMobile').value.trim();
+      const department = document.getElementById('addDepartment').value.trim();
+      const placeOfWorking = document.getElementById('addPlaceOfWorking').value.trim();
       const laptopModel = document.getElementById('addModel').value.trim();
       const serialNo = document.getElementById('addSerial').value.trim();
 
@@ -582,6 +651,8 @@
             slNo: nextSlNo,
             name, 
             mobile,
+            department,
+            placeOfWorking,
             laptopModel, 
             serialNo, 
             course: 'Faculty' 
